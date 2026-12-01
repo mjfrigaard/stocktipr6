@@ -119,6 +119,18 @@ ModInputs <- R6::R6Class("ModInputs",
 
 -   Error handling and edge cases
 
+### 4. Call Structure
+
+The call tree below is built with [stackcallr](https://github.com/mjfrigaard/stackcallr) (`pak::pak("mjfrigaard/stackcallr")`), which reads R6 classes. `modules_only = TRUE` keeps the module classes, so the tree shows each `$new()`, `$ui()`, and `$server()` call under `app_ui()` and `app_server()`:
+
+```{r}
+#| label: call-tree-launch
+#| eval: !expr requireNamespace("stackcallr", quietly = TRUE)
+#| collapse: false
+#| comment: ""
+stackcallr::call_tree_dir("../R", root = "launch", modules_only = TRUE)
+```
+
 ------------------------------------------------------------------------
 
 ## File Structure
