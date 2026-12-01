@@ -121,6 +121,39 @@ ModInputs <- R6::R6Class("ModInputs",
 
 - Error handling and edge cases
 
+### 4. Call Structure
+
+The call tree below is built with
+[stackcallr](https://github.com/mjfrigaard/stackcallr)
+(`pak::pak("mjfrigaard/stackcallr")`), which reads R6 classes.
+`modules_only = TRUE` keeps the module classes, so the tree shows each
+`$new()`, `$ui()`, and `$server()` call under
+[`app_ui()`](https://mjfrigaard.github.io/stocktipr6/reference/app_ui.md)
+and
+[`app_server()`](https://mjfrigaard.github.io/stocktipr6/reference/app_server.md):
+
+``` r
+
+stackcallr::call_tree_dir("../R", root = "launch", modules_only = TRUE)
+```
+
+    █─launch
+    ├─stocktipr6_reactable_theme
+    ├─█─app_ui
+    │ ├─ModInputs$new
+    │ ├─ModOutputs$new
+    │ ├─ModDownload$new
+    │ ├─ModInputs$ui
+    │ ├─ModDownload$ui
+    │ └─ModOutputs$ui
+    └─█─app_server
+      ├─ModInputs$new
+      ├─ModInputs$server
+      ├─ModOutputs$new
+      ├─ModOutputs$server
+      ├─ModDownload$new
+      └─ModDownload$server
+
 ------------------------------------------------------------------------
 
 ## File Structure
