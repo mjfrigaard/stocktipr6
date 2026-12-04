@@ -1,0 +1,82 @@
+---
+title: "Code complexity"
+---
+
+```{r, include = FALSE}
+has_scc <- nzchar(Sys.which("scc")) && requireNamespace("glockr", quietly = TRUE)
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = has_scc)
+```
+
+Test coverage shows which lines run during the tests. It doesn't show where the code is hardest to read and change. [`glockr::glockr_report()`](https://mjfrigaard.github.io/glockr/) fills that gap: it counts the lines, comments, and cyclomatic complexity of each source file with [scc](https://github.com/boyter/scc), then checks which functions are named in `tests/`.
+
+```{r report}
+report <- glockr::glockr_report(rprojroot::find_package_root_file())
+```
+
+```{r, eval = !has_scc, echo = FALSE, results = "asis"}
+cat("> This article was built without `scc` or `glockr`, so the report is empty.\n")
+```
+
+## Metrics and thresholds
+
+The table below compares each metric to the threshold that raises a flag.
+
+```{r metrics, echo = FALSE}
+s <- report$summary
+metrics <- data.frame(
+  Metric = c("Source files", "Source lines of code", "Comment %",
+             "Test:Code", "Untested functions", "Complexity per 100 SLOC",
+             "Top 20% complexity share", "Most complex file",
+             "Files over 300 SLOC", "DRYness"),
+  Value = c(s$src_files, s$sloc, s$comment_pct, s$test_ratio,
+            paste0(s$untested_fns, "/", s$fns), s$cx_per_100,
+            paste0(s$cx_top20_pct, "%"),
+            paste0("`", s$max_cx_file, "` (", s$max_cx, ")"),
+            s$big_files, s$dryness),
+  `Flag when` = c("", "", "< 15", "< 0.5", "> 30%", "", "",
+                  "complexity > 60", "> 0", "< 0.6"),
+  check.names = FALSE
+)
+knitr::kable(metrics)
+```
+
+Flags: `r if (has_scc) s$flags else "not run"`.
+
+## Most complex files
+
+The table below lists the ten source files with the highest cyclomatic complexity (the number of independent paths through the code). A short file near the top is dense; a long one is a candidate to split.
+
+```{r files, echo = FALSE}
+files <- head(report$files, 10)
+files$dryness <- round(files$dryness, 2)
+knitr::kable(files[, c("filename", "code", "comments", "complexity", "dryness")],
+             col.names = c("File", "Code", "Comments", "Complexity", "DRYness"))
+```
+
+## Untested functions
+
+Any function or R6 class whose name never appears in a file under `tests/` is listed below.
+
+```{r untested, echo = FALSE, results = "asis"}
+if (length(report$untested)) {
+  cat(paste0("* `", report$untested, "`"), sep = "\n")
+} else {
+  cat("Every function is named in at least one test file.\n")
+}
+```
+
+This list comes from a name match, not line coverage. A function called only through another function is listed, and so is a Shiny module tested with `testServer()` under a different name. Use `covr::package_coverage()` to measure line coverage.
+
+The [Tests](tests.html) article describes what the test suite covers.
+
+## Reproducing the report
+
+To run the report yourself, install glockr from GitHub and point it at the package root:
+
+```{r, eval = FALSE}
+# install.packages("pak")
+pak::pak("mjfrigaard/glockr")
+glockr::glockr_report(".")
+```
+
+glockr needs `scc` on the `PATH`. If `scc` lives somewhere else, set `options(glockr.scc_path = "/path/to/scc")`.
