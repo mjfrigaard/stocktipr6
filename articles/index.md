@@ -2,6 +2,9 @@
 
 ### All vignettes
 
+- [Code
+  complexity](https://mjfrigaard.github.io/stocktipr6/articles/complexity.md):
+
 - [Design](https://mjfrigaard.github.io/stocktipr6/articles/design.md):
 
 - [Implementation](https://mjfrigaard.github.io/stocktipr6/articles/implementation.md):
